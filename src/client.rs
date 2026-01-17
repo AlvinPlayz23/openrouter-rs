@@ -8,13 +8,12 @@ use crate::{
     types::{ModelCategory, SupportedParameters, completion::CompletionsResponse},
 };
 
+pub const DEFAULT_BASE_URL: &str = "https://openrouter.ai/api/v1";
+
 #[derive(Debug, Clone, Builder)]
 #[builder(build_fn(error = "OpenRouterError"))]
 pub struct OpenRouterClient {
-    #[builder(
-        setter(into),
-        default = "String::from(\"https://openrouter.ai/api/v1\")"
-    )]
+    #[builder(setter(into), default = "DEFAULT_BASE_URL.to_string()")]
     base_url: String,
     #[builder(setter(into, strip_option), default)]
     api_key: Option<String>,
@@ -35,6 +34,26 @@ impl OpenRouterClient {
 
     pub fn get_config(&self) -> Option<OpenRouterConfig> {
         self.config.clone()
+    }
+
+    /// Returns the base URL of the OpenRouter API.
+    pub fn base_url(&self) -> &str {
+        &self.base_url
+    }
+
+    /// Sets the base URL of the OpenRouter API.
+    pub fn set_base_url(&mut self, base_url: impl Into<String>) {
+        self.base_url = base_url.into();
+    }
+
+    /// Resets the base URL to the default OpenRouter API endpoint.
+    pub fn reset_base_url(&mut self) {
+        self.base_url = DEFAULT_BASE_URL.to_string();
+    }
+
+    /// Returns the API key if set.
+    pub fn api_key(&self) -> Option<&str> {
+        self.api_key.as_deref()
     }
 
     /// Sets the API key after client construction.
@@ -65,6 +84,11 @@ impl OpenRouterClient {
         self.api_key = None;
     }
 
+    /// Returns the provisioning key if set.
+    pub fn provisioning_key(&self) -> Option<&str> {
+        self.provisioning_key.as_deref()
+    }
+
     /// Sets the provisioning key after client construction.
     ///
     /// # Arguments
@@ -92,6 +116,36 @@ impl OpenRouterClient {
     /// ```
     pub fn clear_provisioning_key(&mut self) {
         self.provisioning_key = None;
+    }
+
+    /// Returns the HTTP referer if set.
+    pub fn http_referer(&self) -> Option<&str> {
+        self.http_referer.as_deref()
+    }
+
+    /// Sets the HTTP referer after client construction.
+    pub fn set_http_referer(&mut self, http_referer: impl Into<String>) {
+        self.http_referer = Some(http_referer.into());
+    }
+
+    /// Clears the currently set HTTP referer.
+    pub fn clear_http_referer(&mut self) {
+        self.http_referer = None;
+    }
+
+    /// Returns the X-Title if set.
+    pub fn x_title(&self) -> Option<&str> {
+        self.x_title.as_deref()
+    }
+
+    /// Sets the X-Title after client construction.
+    pub fn set_x_title(&mut self, x_title: impl Into<String>) {
+        self.x_title = Some(x_title.into());
+    }
+
+    /// Clears the currently set X-Title.
+    pub fn clear_x_title(&mut self) {
+        self.x_title = None;
     }
 
     /// Creates a new API key. Requires a Provisioning API key.
